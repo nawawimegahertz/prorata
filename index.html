@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Prorata Minimalis</title>
+    <style>
+        :root {
+            --bg-color: #F5F5F7;
+            --card-bg: #FFFFFF;
+            --text-main: #1D1D1F;
+            --text-muted: #86868B;
+            --primary: #0071E3;
+            --primary-hover: #0077ED;
+            --danger: #FF3B30;
+            --border: #E5E5EA;
+            --success-bg: #F2FBF5;
+            --success-text: #148332;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 800px;
+            border-radius: 20px;
+            padding: 30px 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        }
+
+        h2 {
+            font-weight: 600;
+            font-size: 24px;
+            margin-top: 0;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        /* Input Styles */
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            font-family: inherit;
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            border: 1px solid transparent;
+            border-radius: 12px;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: var(--card-bg);
+            box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.1);
+        }
+
+        input.angka {
+            font-weight: 500;
+        }
+
+        /* Grid Item List */
+        .item-row {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 0.5fr auto;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .item-header {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 0.5fr auto;
+            gap: 15px;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--bg-color);
+            color: var(--primary);
+            border: none;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #E8E8ED;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 16px;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0, 113, 227, 0.2);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-icon {
+            background-color: transparent;
+            color: var(--danger);
+            font-size: 20px;
+            padding: 10px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .btn-icon:hover {
+            background-color: #FFEBEB;
+        }
+
+        /* Result Section */
+        .result-card {
+            margin-top: 30px;
+            background-color: var(--success-bg);
+            border: 1px solid #C8E6C9;
+            border-radius: 16px;
+            padding: 24px;
+            display: none;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px dashed #C8E6C9;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: var(--success-text);
+            font-size: 15px;
+        }
+
+        .result-value {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 16px;
+        }
+
+        .total-final {
+            font-size: 20px;
+            color: var(--success-text);
+        }
+
+        /* Item Result List */
+        .result-list {
+            margin-top: 20px;
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h2>Penyesuaian Harga Prorata</h2>
+        <p class="subtitle">Sistem akan otomatis menghitung pembagian diskon/ongkir secara proporsional. Ketik angka secara langsung, format mata uang akan menyesuaikan otomatis.</p>
+
+        <div class="input-group">
+            <label>Grand Total (Total Bersih di Aplikasi)</label>
+            <input type="text" id="grandTotal" class="angka" placeholder="Rp 0" onkeyup="formatInputRupiah(this)">
+        </div>
+
+        <label style="margin-top: 30px; margin-bottom: 15px;">Daftar Barang (Sesuai Nota Asli)</label>
+        
+        <div class="item-header">
+            <label style="margin: 0;">Nama Barang</label>
+            <label style="margin: 0;">Harga Satuan</label>
+            <label style="margin: 0;">Qty</label>
+            <label style="margin: 0; text-align: center;">Hapus</label>
+        </div>
+
+        <div id="itemList">
+
+        </div>
+
+        <button class="btn" onclick="tambahItem()">+ Tambah Barang</button>
+
+        <button class="btn btn-primary" onclick="hitungProrata()">Hitung Harga Final</button>
+
+        <!-- Area Hasil -->
+        <div class="result-card" id="hasilArea">
+            <h3 style="margin-top: 0; color: var(--success-text); font-size: 18px;">Hasil Hitung Proporsional</h3>
+            
+            <div class="result-item">
+                <span class="result-label">Subtotal Asli</span>
+                <span class="result-value" id="resSubtotal">Rp 0</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Total Setelah Disesuaikan</span>
+                <span class="result-value total-final" id="resTotal">Rp 0</span>
+            </div>
+            
+            <p style="font-size: 13px; color: var(--success-text); margin-top: 20px; font-weight: 500;">
+                Input angka di bawah ini ke Simbelmawa (Harga per Item):
+            </p>
+            <div class="result-list" id="rincianHasil">
+                
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi untuk format input menjadi "Rp 100.000" secara real-time
+        function formatInputRupiah(element) {
+            let value = element.value.replace(/[^,\d]/g, '');
+            let split = value.split(',');
+            let sisa = split[0].length % 3;
+            let rupiah = split[0].substr(0, sisa);
+            let ribuan = split[0].substr(sisa).match(/\d{3}/gi);
+
+            if (ribuan) {
+                let separator = sisa ? '.' : '';
+                rupiah += separator + ribuan.join('.');
+            }
+
+            rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
+            element.value = rupiah ? 'Rp ' + rupiah : '';
+        }
+
+        // Fungsi untuk mengambil angka murni dari format "Rp 100.000"
+        function parseRupiah(rupiahString) {
+            if (!rupiahString) return 0;
+            let cleanString = rupiahString.replace(/[^0-9]/g, '');
+            return parseInt(cleanString, 10) || 0;
+        }
+
+        // Fungsi memformat angka murni menjadi string "Rp 100.000"
+        function toRupiah(angka) {
+            return "Rp " + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        // Fungsi tambah baris input barang
+        function tambahItem() {
+            const container = document.getElementById("itemList");
+            const div = document.createElement("div");
+            div.className = "item-row";
+            div.innerHTML = `
+                <input type="text" class="nama" placeholder="Cth: Modul Sensor">
+                <input type="text" class="harga angka" placeholder="Rp 0" onkeyup="formatInputRupiah(this)">
+                <input type="text" class="qty angka" placeholder="1" value="1" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                <button class="btn-icon" onclick="this.parentElement.remove()">✕</button>
+            `;
+            container.appendChild(div);
+        }
+
+        // Fungsi utama perhitungan
+        function hitungProrata() {
+            const grandTotalInput = document.getElementById("grandTotal").value;
+            const grandTotal = parseRupiah(grandTotalInput);
+
+            if (grandTotal === 0) {
+                alert("Silakan isi Grand Total terlebih dahulu.");
+                return;
+            }
+
+            const rows = document.querySelectorAll(".item-row");
+            let subtotalAsli = 0;
+            let itemsData = [];
+
+            // Kumpulkan data dan hitung subtotal murni
+            rows.forEach(row => {
+                const nama = row.querySelector(".nama").value || "Item Tanpa Nama";
+                const harga = parseRupiah(row.querySelector(".harga").value);
+                const qty = parseInt(row.querySelector(".qty").value) || 0;
+
+                if (harga > 0 && qty > 0) {
+                    subtotalAsli += (harga * qty);
+                    itemsData.push({ nama, harga, qty });
+                }
+            });
+
+            if (subtotalAsli === 0) {
+                alert("Silakan masukkan minimal 1 barang beserta harga dan jumlahnya.");
+                return;
+            }
+
+            const rasio = grandTotal / subtotalAsli;
+            const rincianContainer = document.getElementById("rincianHasil");
+            rincianContainer.innerHTML = ""; // Bersihkan hasil sebelumnya
+            let totalPengecekan = 0;
+
+            // Hitung harga prorata untuk tiap barang
+            itemsData.forEach(item => {
+                const hargaFinalSatuan = Math.round(item.harga * rasio);
+                const totalItemFinal = hargaFinalSatuan * item.qty;
+                totalPengecekan += totalItemFinal;
+
+                // Tampilkan ke rincian
+                const resDiv = document.createElement("div");
+                resDiv.className = "result-item";
+                resDiv.style.borderBottom = "1px solid #eee";
+                resDiv.innerHTML = `
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-weight: 500; font-size: 14px; color: #1D1D1F;">${item.nama} (x${item.qty})</span>
+                        <span style="font-size: 12px; color: #86868B;">Harga Asli: ${toRupiah(item.harga)}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="display: block; font-weight: 600; color: #148332;">${toRupiah(hargaFinalSatuan)} / pcs</span>
+                        <span style="font-size: 12px; color: #86868B;">Total: ${toRupiah(totalItemFinal)}</span>
+                    </div>
+                `;
+                rincianContainer.appendChild(resDiv);
+            });
+
+            // Tampilkan kotak hasil
+            document.getElementById("hasilArea").style.display = "block";
+            document.getElementById("resSubtotal").innerText = toRupiah(subtotalAsli);
+            document.getElementById("resTotal").innerText = toRupiah(totalPengecekan);
+            
+            // Scroll mulus ke bawah agar user melihat hasilnya
+            document.getElementById("hasilArea").scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Tampilkan 1 baris saat pertama dimuat
+        window.onload = function() {
+            tambahItem();
+        };
+    </script>
+
+</body>
+</html>
